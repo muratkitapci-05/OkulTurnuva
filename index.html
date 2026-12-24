@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Okul Turnuva Kura, Fikstür &amp; Skor Tabelası</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .tab-active {
+      background: linear-gradient(135deg, #1d4ed8, #2563eb);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+    .subnav-active {
+      background-color: #0f172a;
+      color: #ffffff;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.2);
+    }
+    .draw-box {
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .draw-box:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px -5px rgba(15, 23, 42, 0.18);
+    }
+    .bracket-card {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    }
+    .score-tap-area {
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+    .score-tap-area:active {
+      filter: brightness(0.92);
+    }
+    @media print {
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Üst Bilgi Çubuğu (Okul Adı ve Sezon) -->
+  <header class="bg-slate-900 text-white shadow-lg no-print">
+    <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-xl shadow">
+          🏆
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-tight">Sınıflar Arası Turnuva Yöneticisi</h1>
+          <p class="text-xs text-slate-300" id="headerSubtitle">Okul Adı ve Sezon ayarlarını üstten düzenleyebilirsiniz</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <input
+          id="globalSchoolName"
+          type="text"
+          placeholder="Okul Adı Giriniz..."
+          class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400 w-48 sm:w-56"
+        />
+        <select
+          id="globalSeason"
+          class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-400"
+        >
+          <option value="2025-2026">2025-2026 Sezonu</option>
+          <option value="2026-2027" selected>2026-2027 Sezonu</option>
+          <option value="2027-2028">2027-2028 Sezonu</option>
+          <option value="2028-2029">2028-2029 Sezonu</option>
+          <option value="2029-2030">2029-2030 Sezonu</option>
+        </select>
+        <button
+          id="btnGlobalSave"
+          type="button"
+          class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold transition"
+        >
+          Kaydet
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 4 Bağımsız Sekme (Sınıf Kademeleri) -->
+  <nav class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto px-4 py-2.5">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2" id="tabsContainer">
+        <!-- JS ile doldurulur -->
+      </div>
+    </div>
+  </nav>
+
+  <!-- Ana İçerik -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-5 space-y-5">
+
+    <!-- Aktif Sekme Kontrol Şeridi -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 no-print">
+      <div class="flex flex-wrap items-center gap-3">
+        <div class="flex items-center gap-2">
+          <label for="gradeSelect" class="text-xs font-bold uppercase tracking-wider text-slate-500">Sınıf Kademesi:</label>
+          <select id="gradeSelect" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 font-semibold text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="5">5. Sınıflar</option>
+            <option value="6">6. Sınıflar</option>
+            <option value="7">7. Sınıflar</option>
+            <option value="8">8. Sınıflar</option>
+            <option value="9">9. Sınıflar</option>
+            <option value="10">10. Sınıflar</option>
+            <option value="11">11. Sınıflar</option>
+            <option value="12">12. Sınıflar</option>
+          </select>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <label for="teamCountSelect" class="text-xs font-bold uppercase tracking-wider text-slate-500">Takım Sayısı:</label>
+          <select id="teamCountSelect" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 font-semibold text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="4">4 Takım</option>
+            <option value="5">5 Takım</option>
+            <option value="6">6 Takım</option>
+            <option value="7">7 Takım</option>
+          </select>
+        </div>
+
+        <span id="drawStatusBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
+          Kura Bekliyor
+        </span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnSaveTab" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition flex items-center gap-1.5">
+          <span>💾</span> Sekmeyi Kaydet
+        </button>
+        <button id="btnResetTab" type="button" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition flex items-center gap-1.5">
+          <span>🔄</span> Sıfırla
+        </button>
+        <button id="btnDownloadDoc" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition flex items-center gap-1.5 shadow-sm">
+          <span>📄</span> Word (.doc) İndir (A4)
+        </button>
+      </div>
+    </section>
+
+    <!-- Alt Menü Butonları (Katılan Takımlar, Kura Çekimi, Turnuva Ağacı, Skor Tabelası) -->
+    <section class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 no-print">
+      <button type="button" data-view="teams" class="subnav-btn px-4 py-3 rounded-xl bg-white border border-slate-200 font-bold text-sm text-slate-700 hover:bg-slate-50 transition flex items-center justify-center gap-2">
+        <span>👥</span> Katılan Takımlar
+      </button>
+      <button type="button" data-view="draw" class="subnav-btn px-4 py-3 rounded-xl bg-white border border-slate-200 font-bold text-sm text-slate-700 hover:bg-slate-50 transition flex items-center justify-center gap-2">
+        <span>🎲</span> Kura Çekimi
+      </button>
+      <button type="button" data-view="bracket" class="subnav-btn px-4 py-3 rounded-xl bg-white border border-slate-200 font-bold text-sm text-slate-700 hover:bg-slate-50 transition flex items-center justify-center gap-2">
+        <span>🌳</span> Turnuva Ağacı
+      </button>
+      <button type="button" data-view="scoreboard" class="subnav-btn px-4 py-3 rounded-xl bg-white border border-slate-200 font-bold text-sm text-slate-700 hover:bg-slate-50 transition flex items-center justify-center gap-2">
+        <span>⏱️</span> Skor Tabelası
+      </button>
+    </section>
+
+    <!-- Görünüm 1: Katılan Takımlar -->
+    <section id="view-teams" class="view-panel bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Katılan Takımlar</h2>
+          <p class="text-xs text-slate-500">Seçtiğiniz takım sayısı kadar sınıf/takım adı giriniz. (Örn: 5-A, 5-B, 5-C...)</p>
+        </div>
+        <button id="btnAutoFillTeams" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+          Örnek İsimlerle Doldur
+        </button>
+      </div>
+      <div id="teamsInputsContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <!-- JS ile doldurulur -->
+      </div>
+      <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+        <p class="text-xs text-slate-500">
+          Kural notu: İlk turda elenen takımlara <strong>1 maç hakkı daha</strong> verilir. Kura gereği ilk maçı <strong>BAY</strong> çekip doğrudan 2. maça çıkan takım yenilirse elenir (ikinci hak verilmez).
+        </p>
+        <button id="btnGoToDraw" type="button" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold transition">
+          Kura Çekimine Geç →
+        </button>
+      </div>
+    </section>
+
+    <!-- Görünüm 2: Kura Çekimi -->
+    <section id="view-draw" class="view-panel hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-3">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Kura Çekimi</h2>
+          <p class="text-xs text-slate-500">Öğrenciler renkli kutulara tıklayıp sırasını açar, ardından kutunun üzerindeki <strong>"Takım Seç"</strong> butonuyla kendi takımını eşleştirir.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="btnShuffleDraw" type="button" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-bold transition">
+            🔀 Kutuları Karıştır
+          </button>
+          <button id="btnResetDrawOnly" type="button" class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs sm:text-sm font-bold transition">
+            Kuraları Sıfırla
+          </button>
+        </div>
+      </div>
+
+      <div id="drawBoxesContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- JS ile doldurulur -->
+      </div>
+
+      <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+        <div id="drawSummaryText" class="text-sm font-semibold text-slate-600">0 / 4 takım eşleştirildi</div>
+        <button id="btnGoToBracket" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition">
+          Turnuva Ağacını Gör →
+        </button>
+      </div>
+    </section>
+
+    <!-- Görünüm 3: Turnuva Ağacı -->
+    <section id="view-bracket" class="view-panel hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-3">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900" id="bracketTitle">Turnuva Ağacı</h2>
+          <p class="text-xs text-slate-500">Maç sıraları, repesaj (ilk maç kaybedenine 2. şans) eşleşmeleri ve çıktı sonrası el ile doldurmak için boş tarih kutuları hazırdır.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="btnDownloadDocInline" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition flex items-center gap-1.5">
+            <span>📄</span> A4 Word (.doc) İndir
+          </button>
+        </div>
+      </div>
+
+      <div id="bracketPreviewContainer" class="overflow-x-auto pb-2">
+        <!-- JS ile renkli turnuva ağacı -->
+      </div>
+    </section>
+
+    <!-- Görünüm 4: Dikey Hakem Skor Tabelası -->
+    <section id="view-scoreboard" class="view-panel hidden">
+      <div class="max-w-lg mx-auto bg-slate-900 rounded-3xl shadow-2xl overflow-hidden border border-slate-700 flex flex-col" style="min-height: 78vh;">
+        <!-- Üst Kontroller -->
+        <div class="px-4 py-2.5 bg-slate-950 flex items-center justify-between gap-2 text-white">
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Hakem Skor Tabelası</span>
+          <div class="flex items-center gap-1.5">
+            <button id="btnScoreReset" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold">
+              Skorları Sıfırla
+            </button>
+            <button id="btnCardsReset" type="button" class="px-2.5 py-1 rounded-lg bg-rose-900 hover:bg-rose-800 text-xs font-semibold">
+              Kartları Temizle
+            </button>
+          </div>
+        </div>
+
+        <!-- ÜST YARI: Skorlar (Dikey ekranın yarısını kaplar) -->
+        <div class="grid grid-cols-2 flex-1 min-h-[340px] divide-x-2 divide-slate-900">
+          <!-- Takım A -->
+          <div id="scoreTeamAPanel" class="flex flex-col justify-between p-3 text-white transition-colors" style="background-color: #dc2626;">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-1">
+                <input id="scoreTeamAName" type="text" value="TAKIM A" class="w-full bg-black/25 text-white placeholder-white/70 font-extrabold text-sm text-center rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-white/70" />
+              </div>
+              <div class="flex items-center justify-center gap-1.5">
+                <span class="text-[10px] font-bold uppercase opacity-90">Forma:</span>
+                <input id="scoreTeamAColor" type="color" value="#dc2626" class="w-7 h-6 rounded border-0 cursor-pointer bg-transparent" title="Takım A Forma Rengi" />
+                <div class="flex gap-1">
+                  <button type="button" data-team="A" data-color="#dc2626" class="color-swatch w-4 h-4 rounded-full bg-red-600 border border-white"></button>
+                  <button type="button" data-team="A" data-color="#2563eb" class="color-swatch w-4 h-4 rounded-full bg-blue-600 border border-white"></button>
+                  <button type="button" data-team="A" data-color="#16a34a" class="color-swatch w-4 h-4 rounded-full bg-green-600 border border-white"></button>
+                  <button type="button" data-team="A" data-color="#eab308" class="color-swatch w-4 h-4 rounded-full bg-yellow-500 border border-white"></button>
+                  <button type="button" data-team="A" data-color="#0f172a" class="color-swatch w-4 h-4 rounded-full bg-slate-900 border border-white"></button>
+                </div>
+              </div>
+            </div>
+
+            <button id="btnScoreIncA" type="button" class="score-tap-area flex-1 flex flex-col items-center justify-center my-2 rounded-2xl bg-black/15 hover:bg-black/20">
+              <span id="scoreAVal" class="text-7xl sm:text-8xl font-black leading-none drop-shadow">0</span>
+              <span class="text-[11px] font-semibold uppercase tracking-widest mt-2 opacity-85">Dokun: +1</span>
+            </button>
+
+            <button id="btnScoreDecA" type="button" class="w-full py-2 rounded-xl bg-black/30 hover:bg-black/40 text-sm font-bold">
+              − 1 Geri Al
+            </button>
+          </div>
+
+          <!-- Takım B -->
+          <div id="scoreTeamBPanel" class="flex flex-col justify-between p-3 text-white transition-colors" style="background-color: #2563eb;">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-1">
+                <input id="scoreTeamBName" type="text" value="TAKIM B" class="w-full bg-black/25 text-white placeholder-white/70 font-extrabold text-sm text-center rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-white/70" />
+              </div>
+              <div class="flex items-center justify-center gap-1.5">
+                <span class="text-[10px] font-bold uppercase opacity-90">Forma:</span>
+                <input id="scoreTeamBColor" type="color" value="#2563eb" class="w-7 h-6 rounded border-0 cursor-pointer bg-transparent" title="Takım B Forma Rengi" />
+                <div class="flex gap-1">
+                  <button type="button" data-team="B" data-color="#2563eb" class="color-swatch w-4 h-4 rounded-full bg-blue-600 border border-white"></button>
+                  <button type="button" data-team="B" data-color="#dc2626" class="color-swatch w-4 h-4 rounded-full bg-red-600 border border-white"></button>
+                  <button type="button" data-team="B" data-color="#f97316" class="color-swatch w-4 h-4 rounded-full bg-orange-500 border border-white"></button>
+                  <button type="button" data-team="B" data-color="#7c3aed" class="color-swatch w-4 h-4 rounded-full bg-violet-600 border border-white"></button>
+                  <button type="button" data-team="B" data-color="#0f172a" class="color-swatch w-4 h-4 rounded-full bg-slate-900 border border-white"></button>
+                </div>
+              </div>
+            </div>
+
+            <button id="btnScoreIncB" type="button" class="score-tap-area flex-1 flex flex-col items-center justify-center my-2 rounded-2xl bg-black/15 hover:bg-black/20">
+              <span id="scoreBVal" class="text-7xl sm:text-8xl font-black leading-none drop-shadow">0</span>
+              <span class="text-[11px] font-semibold uppercase tracking-widest mt-2 opacity-85">Dokun: +1</span>
+            </button>
+
+            <button id="btnScoreDecB" type="button" class="w-full py-2 rounded-xl bg-black/30 hover:bg-black/40 text-sm font-bold">
+              − 1 Geri Al
+            </button>
+          </div>
+        </div>
+
+        <!-- ALT YARI: Sarı & Kırmızı Kart Bölümü (İkiye Bölünmüş) -->
+        <div class="bg-slate-950 border-t-2 border-slate-700 grid grid-cols-2 divide-x divide-slate-700 text-white" style="min-height: 240px;">
+          <!-- Takım A Kartlar -->
+          <div class="p-3 flex flex-col gap-2">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-300 text-center" id="cardHeaderA">TAKIM A KARTLAR</div>
+            <div class="flex gap-1">
+              <input id="cardInputA" type="text" placeholder="Oyuncu adı / no" class="w-full min-w-0 px-2 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-xs text-white placeholder-slate-400 focus:outline-none" />
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" id="btnAddYellowA" class="py-1.5 rounded-lg bg-yellow-400 hover:bg-yellow-300 text-slate-900 font-extrabold text-xs">
+                🟨 Sarı
+              </button>
+              <button type="button" id="btnAddRedA" class="py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white font-extrabold text-xs">
+                🟥 Kırmızı
+              </button>
+            </div>
+            <ul id="cardsListA" class="flex-1 space-y-1 text-xs overflow-y-auto max-h-36 pr-1"></ul>
+          </div>
+
+          <!-- Takım B Kartlar -->
+          <div class="p-3 flex flex-col gap-2">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-300 text-center" id="cardHeaderB">TAKIM B KARTLAR</div>
+            <div class="flex gap-1">
+              <input id="cardInputB" type="text" placeholder="Oyuncu adı / no" class="w-full min-w-0 px-2 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-xs text-white placeholder-slate-400 focus:outline-none" />
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" id="btnAddYellowB" class="py-1.5 rounded-lg bg-yellow-400 hover:bg-yellow-300 text-slate-900 font-extrabold text-xs">
+                🟨 Sarı
+              </button>
+              <button type="button" id="btnAddRedB" class="py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white font-extrabold text-xs">
+                🟥 Kırmızı
+              </button>
+            </div>
+            <ul id="cardsListB" class="flex-1 space-y-1 text-xs overflow-y-auto max-h-36 pr-1"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Word İndirme Öncesi Sorgu Modalı -->
+  <div id="downloadModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4">
+      <div class="flex items-start justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">Word Belgesi Hazırlama</h3>
+          <p class="text-xs text-slate-500 mt-0.5">A4 çıktı üzerinde görünecek okul adı ve sezonu onaylayınız.</p>
+        </div>
+        <button id="btnCloseDownloadModal" type="button" class="text-slate-400 hover:text-slate-600 text-xl leading-none">&times;</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label for="modalSchoolInput" class="block text-xs font-bold text-slate-600 mb-1">Okul Adı</label>
+          <input id="modalSchoolInput" type="text" placeholder="Örn: Cumhuriyet Ortaokulu" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label for="modalSeasonSelect" class="block text-xs font-bold text-slate-600 mb-1">Sezon</label>
+          <select id="modalSeasonSelect" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="2025-2026">2025-2026 Sezonu</option>
+            <option value="2026-2027">2026-2027 Sezonu</option>
+            <option value="2027-2028">2027-2028 Sezonu</option>
+            <option value="2028-2029">2028-2029 Sezonu</option>
+            <option value="2029-2030">2029-2030 Sezonu</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button id="btnCancelDownload" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">
+          Vazgeç
+        </button>
+        <button id="btnConfirmDownload" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold">
+          İndir (.doc)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kura Kutusu Takım Seçim Modalı -->
+  <div id="assignModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-5 space-y-4">
+      <div class="flex items-start justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900" id="assignModalTitle">Takım Seç</h3>
+          <p class="text-xs text-slate-500">Bu kura numarasını çeken takımı seçiniz.</p>
+        </div>
+        <button id="btnCloseAssignModal" type="button" class="text-slate-400 hover:text-slate-600 text-xl leading-none">&times;</button>
+      </div>
+      <div id="assignOptionsContainer" class="space-y-2 max-h-64 overflow-y-auto">
+        <!-- JS ile doldurulur -->
+      </div>
+      <div class="flex justify-between pt-2 border-t border-slate-100">
+        <button id="btnClearBoxTeam" type="button" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold">
+          Seçimi Kaldır
+        </button>
+        <button id="btnDoneAssign" type="button" class="px-4 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-semibold">
+          Kapat
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sıfırlama Onay Modalı -->
+  <div id="resetModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-5 space-y-4">
+      <h3 class="text-base font-extrabold text-slate-900">Sekmeyi Sıfırla</h3>
+      <p class="text-sm text-slate-600" id="resetModalText">Bu sekmedeki takım isimleri ve kura bilgileri tamamen silinecek. Emin misiniz?</p>
+      <div class="flex justify-end gap-2">
+        <button id="btnCancelReset" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">İptal</button>
+        <button id="btnConfirmReset" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold">Evet, Sıfırla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Bildirimi -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-xl text-sm font-semibold transition-opacity"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'okul_turnuva_v1';
+      const BOX_COLORS = [
+        'from-rose-500 to-red-600',
+        'from-blue-500 to-indigo-600',
+        'from-emerald-500 to-teal-600',
+        'from-amber-400 to-orange-500',
+        'from-purple-500 to-fuchsia-600',
+        'from-cyan-500 to-sky-600',
+        'from-pink-500 to-rose-600'
+      ];
+
+      function createDefaultTab(grade) {
+        return {
+          grade: String(grade),
+          teamCount: 4,
+          teams: ['', '', '', ''],
+          boxes: createBoxes(4)
+        };
+      }
+
+      function createBoxes(count) {
+        const nums = Array.from({ length: count }, (_, i) => i + 1);
+        for (let i = nums.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [nums[i], nums[j]] = [nums[j], nums[i]];
+        }
+        return nums.map((num, idx) => ({
+          id: idx,
+          number: num,
+          revealed: false,
+          teamIndex: null
+        }));
+      }
+
+      function createDefaultState() {
+        return {
+          schoolName: '',
+          season: '2026-2027',
+          activeTab: 0,
+          activeView: 'teams',
+          tabs: [
+            createDefaultTab(5),
+            createDefaultTab(6),
+            createDefaultTab(7),
+            createDefaultTab(8)
+          ],
+          scoreboard: {
+            teamAName: 'TAKIM A',
+            teamBName: 'TAKIM B',
+            teamAColor: '#dc2626',
+            teamBColor: '#2563eb',
+            scoreA: 0,
+            scoreB: 0,
+            cardsA: [],
+            cardsB: []
+          }
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.tabs) && parsed.tabs.length === 4) {
+              return Object.assign(createDefaultState(), parsed);
+            }
+          }
+        } catch (e) {}
+        return createDefaultState();
+      }
+
+      function saveState(silent = false) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+        if (!silent) showToast('Bilgiler kaydedildi.');
+      }
+
+      let state = loadState();
+      let currentAssignBoxId = null;
+      let toastTimer = null;
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.add('hidden');
+        }, 2400);
+      }
+
+      function getCurrentTab() {
+        return state.tabs[state.activeTab];
+      }
+
+      function getTeamLabelBySeed(tab, seed) {
+        const box = tab.boxes.find(b => b.number === seed);
+        if (box && box.teamIndex !== null && tab.teams[box.teamIndex] && tab.teams[box.teamIndex].trim() !== '') {
+          return tab.teams[box.teamIndex].trim();
+        }
+        return `Kura #${seed}`;
+      }
+
+      function buildFixture(tab) {
+        const n = tab.teamCount;
+        const s = (num) => getTeamLabelBySeed(tab, num);
+
+        if (n === 4) {
+          return {
+            title: `${tab.grade}. Sınıflar - 4 Takımlı Turnuva (İlk Maç Kaybedenine 2. Şans)`,
+            matches: [
+              { id: 1, round: '1. Tur', title: '1. Maç', team1: s(1), team2: s(2), note: 'Kaybeden 2. şans kazanır' },
+              { id: 2, round: '1. Tur', title: '2. Maç', team1: s(3), team2: s(4), note: 'Kaybeden 2. şans kazanır' },
+              { id: 3, round: 'Repesaj', title: '3. Maç', team1: '1. Maçın Kaybedeni', team2: '2. Maçın Kaybedeni', note: 'Kaybeden elenir' },
+              { id: 4, round: 'Yarı Final', title: '4. Maç', team1: '1. Maçın Kazananı', team2: '3. Maçın Kazananı', note: 'Finale çıkış maçı' },
+              { id: 5, round: 'Final', title: '5. Maç (FİNAL)', team1: '2. Maçın Kazananı', team2: '4. Maçın Kazananı', note: 'Şampiyonluk Maçı' }
+            ]
+          };
+        }
+
+        if (n === 5) {
+          return {
+            title: `${tab.grade}. Sınıflar - 5 Takımlı Turnuva (1 Takım BAY - BAY'a 2. Şans Yok)`,
+            matches: [
+              { id: 1, round: '1. Tur', title: '1. Maç', team1: s(1), team2: s(2), note: 'Kaybeden 2. şans kazanır' },
+              { id: 2, round: '1. Tur', title: '2. Maç', team1: s(3), team2: s(4), note: 'Kaybeden 2. şans kazanır' },
+              { id: 3, round: '2. Tur (BAY)', title: '3. Maç', team1: `${s(5)} (BAY)`, team2: '1. Maçın Kazananı', note: 'BAY yenilirse 2. hak YOK' },
+              { id: 4, round: 'Repesaj', title: '4. Maç', team1: '1. Maçın Kaybedeni', team2: '2. Maçın Kaybedeni', note: 'Kaybeden elenir' },
+              { id: 5, round: 'Yarı Final', title: '5. Maç', team1: '2. Maçın Kazananı', team2: '4. Maçın Kazananı', note: 'Finale çıkış' },
+              { id: 6, round: 'Final', title: '6. Maç (FİNAL)', team1: '3. Maçın Kazananı', team2: '5. Maçın Kazananı', note: 'Şampiyonluk Maçı' }
+            ]
+          };
+        }
+
+        if (n === 6) {
+          return {
+            title: `${tab.grade}. Sınıflar - 6 Takımlı Turnuva (İlk Maç Kaybedenine 2. Şans)`,
+            matches: [
+              { id: 1, round: '1. Tur', title: '1. Maç', team1: s(1), team2: s(2), note: 'Kaybeden 2. şans kazanır' },
+              { id: 2, round: '1. Tur', title: '2. Maç', team1: s(3), team2: s(4), note: 'Kaybeden 2. şans kazanır' },
+              { id: 3, round: '1. Tur', title: '3. Maç', team1: s(5), team2: s(6), note: 'Kaybeden 2. şans kazanır' },
+              { id: 4, round: 'Repesaj', title: '4. Maç', team1: '1. Maçın Kaybedeni', team2: '2. Maçın Kaybedeni', note: 'Kaybeden elenir' },
+              { id: 5, round: 'Repesaj / Çeyrek', title: '5. Maç', team1: '3. Maçın Kaybedeni', team2: '4. Maçın Kazananı', note: 'Kaybeden elenir' },
+              { id: 6, round: 'Yarı Final', title: '6. Maç', team1: '1. Maçın Kazananı', team2: '2. Maçın Kazananı', note: 'Finale çıkış' },
+              { id: 7, round: 'Yarı Final', title: '7. Maç', team1: '3. Maçın Kazananı', team2: '5. Maçın Kazananı', note: 'Finale çıkış' },
+              { id: 8, round: 'Final', title: '8. Maç (FİNAL)', team1: '6. Maçın Kazananı', team2: '7. Maçın Kazananı', note: 'Şampiyonluk Maçı' }
+            ]
+          };
+        }
+
+        // n === 7
+        return {
+          title: `${tab.grade}. Sınıflar - 7 Takımlı Turnuva (1 Takım BAY - BAY'a 2. Şans Yok)`,
+          matches: [
+            { id: 1, round: '1. Tur', title: '1. Maç', team1: s(1), team2: s(2), note: 'Kaybeden 2. şans kazanır' },
+            { id: 2, round: '1. Tur', title: '2. Maç', team1: s(3), team2: s(4), note: 'Kaybeden 2. şans kazanır' },
+            { id: 3, round: '1. Tur', title: '3. Maç', team1: s(5), team2: s(6), note: 'Kaybeden 2. şans kazanır' },
+            { id: 4, round: '2. Tur (BAY)', title: '4. Maç', team1: `${s(7)} (BAY)`, team2: '1. Maçın Kazananı', note: 'BAY yenilirse 2. hak YOK' },
+            { id: 5, round: 'Repesaj', title: '5. Maç', team1: '1. Maçın Kaybedeni', team2: '2. Maçın Kaybedeni', note: 'Kaybeden elenir' },
+            { id: 6, round: 'Repesaj', title: '6. Maç', team1: '3. Maçın Kaybedeni', team2: '5. Maçın Kazananı', note: 'Kaybeden elenir' },
+            { id: 7, round: 'Yarı Final', title: '7. Maç', team1: '2. Maçın Kazananı', team2: '3. Maçın Kazananı', note: 'Finale çıkış' },
+            { id: 8, round: 'Yarı Final', title: '8. Maç', team1: '4. Maçın Kazananı', team2: '6. Maçın Kazananı', note: 'Finale çıkış' },
+            { id: 9, round: 'Final', title: '9. Maç (FİNAL)', team1: '7. Maçın Kazananı', team2: '8. Maçın Kazananı', note: 'Şampiyonluk Maçı' }
+          ]
+        };
+      }
+
+      function renderHeader() {
+        document.getElementById('globalSchoolName').value = state.schoolName || '';
+        document.getElementById('globalSeason').value = state.season || '2026-2027';
+        const schoolLabel = state.schoolName ? state.schoolName : 'Okul Adı Girilmedi';
+        document.getElementById('headerSubtitle').textContent = `${schoolLabel} • ${state.season} Sezonu`;
+      }
+
+      function renderTabs() {
+        const container = document.getElementById('tabsContainer');
+        container.innerHTML = state.tabs.map((tab, i) => {
+          const active = i === state.activeTab;
+          const assignedCount = tab.boxes.filter(b => b.teamIndex !== null).length;
+          return `
+            <button type="button" data-tab-index="${i}"
+              class="px-3 py-2.5 rounded-xl font-bold text-sm transition flex items-center justify-between gap-2 ${active ? 'tab-active' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+              <span>${i + 1}. Sekme — ${tab.grade}. Sınıflar</span>
+              <span class="text-xs px-2 py-0.5 rounded-full ${active ? 'bg-white/20 text-white' : 'bg-white text-slate-600'}">${assignedCount}/${tab.teamCount}</span>
+            </button>
+          `;
+        }).join('');
+
+        container.querySelectorAll('button[data-tab-index]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.activeTab = Number(btn.dataset.tabIndex);
+            saveState(true);
+            renderAll();
+          });
+        });
+      }
+
+      function renderControls() {
+        const tab = getCurrentTab();
+        document.getElementById('gradeSelect').value = tab.grade;
+        document.getElementById('teamCountSelect').value = String(tab.teamCount);
+
+        const assigned = tab.boxes.filter(b => b.teamIndex !== null).length;
+        const badge = document.getElementById('drawStatusBadge');
+        if (assigned === tab.teamCount) {
+          badge.textContent = 'Kura Tamamlandı ✓';
+          badge.className = 'inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800';
+        } else {
+          badge.textContent = `Kura: ${assigned}/${tab.teamCount} Eşleşti`;
+          badge.className = 'inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800';
+        }
+      }
+
+      function renderSubnav() {
+        document.querySelectorAll('.subnav-btn').forEach(btn => {
+          const isActive = btn.dataset.view === state.activeView;
+          btn.classList.toggle('subnav-active', isActive);
+          btn.classList.toggle('bg-white', !isActive);
+          btn.classList.toggle('text-slate-700', !isActive);
+        });
+        document.querySelectorAll('.view-panel').forEach(panel => {
+          panel.classList.toggle('hidden', panel.id !== `view-${state.activeView}`);
+        });
+      }
+
+      function renderTeams() {
+        const tab = getCurrentTab();
+        const container = document.getElementById('teamsInputsContainer');
+        container.innerHTML = tab.teams.map((name, idx) => `
+          <div class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="w-8 h-8 rounded-lg bg-blue-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0">${idx + 1}</span>
+            <input type="text" data-team-idx="${idx}" value="${escapeHtml(name)}" placeholder="${tab.grade}-A, ${tab.grade}-B..."
+              class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+        `).join('');
+
+        container.querySelectorAll('input[data-team-idx]').forEach(inp => {
+          inp.addEventListener('input', () => {
+            const idx = Number(inp.dataset.teamIdx);
+            tab.teams[idx] = inp.value;
+            saveState(true);
+            renderBracket();
+            renderDraw();
+          });
+        });
+      }
+
+      function renderDraw() {
+        const tab = getCurrentTab();
+        const container = document.getElementById('drawBoxesContainer');
+        const assignedCount = tab.boxes.filter(b => b.teamIndex !== null).length;
+        document.getElementById('drawSummaryText').textContent = `${assignedCount} / ${tab.teamCount} takım eşleştirildi`;
+
+        container.innerHTML = tab.boxes.map((box, idx) => {
+          const gradient = BOX_COLORS[idx % BOX_COLORS.length];
+          const teamName = (box.teamIndex !== null && tab.teams[box.teamIndex]) ? tab.teams[box.teamIndex] : null;
+          return `
+            <div class="draw-box rounded-2xl bg-gradient-to-br ${gradient} text-white p-4 shadow-md flex flex-col justify-between min-h-[175px]">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider bg-black/20 px-2 py-0.5 rounded-full">Kutu ${idx + 1}</span>
+                <button type="button" data-assign-box="${box.id}"
+                  class="px-2.5 py-1 rounded-lg bg-white text-slate-900 hover:bg-slate-100 text-xs font-extrabold shadow-sm transition">
+                  ${teamName ? 'Değiştir' : 'Takım Seç'}
+                </button>
+              </div>
+
+              <button type="button" data-reveal-box="${box.id}"
+                class="my-3 py-4 rounded-xl bg-black/15 hover:bg-black/25 flex flex-col items-center justify-center transition">
+                <span class="text-5xl font-black leading-none">${box.revealed ? box.number : '?'}</span>
+                <span class="text-[11px] font-semibold mt-1 opacity-90">${box.revealed ? 'Kura Numarası' : 'Numarayı Aç'}</span>
+              </button>
+
+              <div class="text-center text-xs font-bold bg-black/20 rounded-lg py-1.5 px-2 truncate">
+                ${teamName ? `🏆 ${escapeHtml(teamName)}` : 'Henüz takım seçilmedi'}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        container.querySelectorAll('button[data-reveal-box]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = Number(btn.dataset.revealBox);
+            const box = tab.boxes.find(b => b.id === id);
+            if (box) {
+              box.revealed = true;
+              saveState(true);
+              renderDraw();
+              renderBracket();
+            }
+          });
+        });
+
+        container.querySelectorAll('button[data-assign-box]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            openAssignModal(Number(btn.dataset.assignBox));
+          });
+        });
+      }
+
+      function renderBracket() {
+        const tab = getCurrentTab();
+        const fixture = buildFixture(tab);
+        document.getElementById('bracketTitle').textContent = fixture.title;
+
+        const roundMap = new Map();
+        fixture.matches.forEach(m => {
+          if (!roundMap.has(m.round)) roundMap.set(m.round, []);
+          roundMap.get(m.round).push(m);
+        });
+
+        const roundColors = {
+          '1. Tur': 'border-blue-300 bg-blue-50/70',
+          '2. Tur (BAY)': 'border-amber-300 bg-amber-50/70',
+          'Repesaj': 'border-rose-300 bg-rose-50/70',
+          'Repesaj / Çeyrek': 'border-purple-300 bg-purple-50/70',
+          'Yarı Final': 'border-indigo-300 bg-indigo-50/70',
+          'Final': 'border-emerald-400 bg-emerald-50/90'
+        };
+
+        const container = document.getElementById('bracketPreviewContainer');
+        container.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            ${Array.from(roundMap.entries()).map(([round, matches]) => `
+              <div class="rounded-2xl border-2 p-3 space-y-3 ${roundColors[round] || 'border-slate-200 bg-slate-50'}">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-slate-700 text-center pb-1 border-b border-slate-300/60">
+                  ${escapeHtml(round)}
+                </div>
+                ${matches.map(m => `
+                  <div class="bracket-card p-3 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-xs font-extrabold text-indigo-700">${escapeHtml(m.title)}</span>
+                      <span class="text-[10px] font-semibold text-slate-500 border border-dashed border-slate-400 rounded px-2 py-0.5 bg-white">
+                        Tarih: ____/____
+                      </span>
+                    </div>
+                    <div class="space-y-1.5 text-sm font-bold">
+                      <div class="flex items-center justify-between bg-slate-100 rounded-lg px-2.5 py-1.5">
+                        <span class="truncate">${escapeHtml(m.team1)}</span>
+                        <span class="text-xs text-slate-400 font-mono">____</span>
+                      </div>
+                      <div class="flex items-center justify-between bg-slate-100 rounded-lg px-2.5 py-1.5">
+                        <span class="truncate">${escapeHtml(m.team2)}</span>
+                        <span class="text-xs text-slate-400 font-mono">____</span>
+                      </div>
+                    </div>
+                    <div class="text-[11px] text-slate-500 font-medium">${escapeHtml(m.note)}</div>
+                  </div>
+                `).join('')}
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      function renderScoreboard() {
+        const sb = state.scoreboard;
+        document.getElementById('scoreTeamAName').value = sb.teamAName;
+        document.getElementById('scoreTeamBName').value = sb.teamBName;
+        document.getElementById('scoreTeamAColor').value = sb.teamAColor;
+        document.getElementById('scoreTeamBColor').value = sb.teamBColor;
+        document.getElementById('scoreTeamAPanel').style.backgroundColor = sb.teamAColor;
+        document.getElementById('scoreTeamBPanel').style.backgroundColor = sb.teamBColor;
+        document.getElementById('scoreAVal').textContent = sb.scoreA;
+        document.getElementById('scoreBVal').textContent = sb.scoreB;
+        document.getElementById('cardHeaderA').textContent = `${sb.teamAName || 'TAKIM A'} KARTLAR`;
+        document.getElementById('cardHeaderB').textContent = `${sb.teamBName || 'TAKIM B'} KARTLAR`;
+
+        const renderCards = (listId, cards, teamKey) => {
+          const ul = document.getElementById(listId);
+          ul.innerHTML = cards.map((c, idx) => `
+            <li class="flex items-center justify-between gap-1 bg-slate-800 px-2 py-1 rounded-lg">
+              <span class="truncate">${c.type === 'yellow' ? '🟨' : '🟥'} ${escapeHtml(c.player)}</span>
+              <button type="button" data-del-card="${teamKey}" data-card-idx="${idx}" class="text-slate-400 hover:text-rose-400 font-bold">&times;</button>
+            </li>
+          `).join('');
+          ul.querySelectorAll('button[data-del-card]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const idx = Number(btn.dataset.cardIdx);
+              if (teamKey === 'A') sb.cardsA.splice(idx, 1);
+              else sb.cardsB.splice(idx, 1);
+              saveState(true);
+              renderScoreboard();
+            });
+          });
+        };
+
+        renderCards('cardsListA', sb.cardsA, 'A');
+        renderCards('cardsListB', sb.cardsB, 'B');
+      }
+
+      function renderAll() {
+        renderHeader();
+        renderTabs();
+        renderControls();
+        renderSubnav();
+        renderTeams();
+        renderDraw();
+        renderBracket();
+        renderScoreboard();
+      }
+
+      function openAssignModal(boxId) {
+        const tab = getCurrentTab();
+        currentAssignBoxId = boxId;
+        const box = tab.boxes.find(b => b.id === boxId);
+        document.getElementById('assignModalTitle').textContent = box.revealed ? `Kura #${box.number} — Takım Seç` : `Takım Seç`;
+        const container = document.getElementById('assignOptionsContainer');
+
+        const usedByOther = new Set(
+          tab.boxes.filter(b => b.id !== boxId && b.teamIndex !== null).map(b => b.teamIndex)
+        );
+
+        container.innerHTML = tab.teams.map((name, idx) => {
+          const label = name && name.trim() ? name.trim() : `${idx + 1}. Takım (İsimsiz)`;
+          const isSelected = box.teamIndex === idx;
+          const isTaken = usedByOther.has(idx);
+          return `
+            <button type="button" data-pick-team="${idx}" ${isTaken ? 'disabled' : ''}
+              class="w-full text-left px-3 py-2.5 rounded-xl border text-sm font-bold flex items-center justify-between transition
+                ${isSelected ? 'bg-blue-600 text-white border-blue-600' : isTaken ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed' : 'bg-white text-slate-800 border-slate-300 hover:bg-blue-50'}">
+              <span>${escapeHtml(label)}</span>
+              ${isSelected ? '<span>✓</span>' : isTaken ? '<span class="text-[11px]">Seçildi</span>' : ''}
+            </button>
+          `;
+        }).join('');
+
+        container.querySelectorAll('button[data-pick-team]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            box.teamIndex = Number(btn.dataset.pickTeam);
+            saveState(true);
+            closeAssignModal();
+            renderAll();
+          });
+        });
+
+        const modal = document.getElementById('assignModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeAssignModal() {
+        const modal = document.getElementById('assignModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        currentAssignBoxId = null;
+      }
+
+      function openDownloadModal() {
+        document.getElementById('modalSchoolInput').value = state.schoolName || '';
+        document.getElementById('modalSeasonSelect').value = state.season || '2026-2027';
+        const modal = document.getElementById('downloadModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeDownloadModal() {
+        const modal = document.getElementById('downloadModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function generateAndDownloadWordDoc(schoolName, season) {
+        const tab = getCurrentTab();
+        const fixture = buildFixture(tab);
+        const safeSchool = escapeHtml(schoolName || 'Okul Adı');
+        const safeSeason = escapeHtml(season || state.season);
+
+        const matchRowsHtml = fixture.matches.map(m => `
+          <tr>
+            <td style="border:1px solid #334155; padding:8px; font-weight:bold; color:#1e3a8a; background:#f1f5f9;">${escapeHtml(m.title)}<br/><span style="font-size:9pt; font-weight:normal; color:#475569;">${escapeHtml(m.round)}</span></td>
+            <td style="border:1px solid #334155; padding:8px; font-weight:bold;">${escapeHtml(m.team1)}</td>
+            <td style="border:1px solid #334155; padding:8px; text-align:center; width:60px;">____</td>
+            <td style="border:1px solid #334155; padding:8px; font-weight:bold;">${escapeHtml(m.team2)}</td>
+            <td style="border:1px solid #334155; padding:8px; text-align:center; width:60px;">____</td>
+            <td style="border:1px solid #334155; padding:8px; text-align:center; width:100px;">___/___/20__</td>
+          </tr>
+        `).join('');
+
+        const docHtml = `
+          <html xmlns:o="urn:schemas-microsoft-com:office:office"
+                xmlns:w="urn:schemas-microsoft-com:office:word"
+                xmlns="http://www.w3.org/TR/REC-html40">
+          <head>
+            <meta charset="utf-8" />
+            <title>${safeSchool} - ${tab.grade}. Sınıflar Turnuva Ağacı</title>
+            <style>
+              @page { size: A4 portrait; margin: 1.5cm; }
+              body { font-family: Arial, sans-serif; color: #0f172a; }
+              h1 { font-size: 16pt; margin: 0 0 4px 0; text-align: center; color: #1e3a8a; }
+              h2 { font-size: 12pt; margin: 0 0 14px 0; text-align: center; color: #334155; }
+              table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 10pt; }
+              th { background-color: #1e3a8a; color: #ffffff; border: 1px solid #1e3a8a; padding: 8px; text-align: left; }
+              .note { margin-top: 16px; font-size: 9.5pt; color: #334155; border: 1px solid #cbd5e1; padding: 10px; background: #f8fafc; }
+            </style>
+          </head>
+          <body>
+            <h1>${safeSchool}</h1>
+            <h2>${safeSeason} Eğitim-Öğretim Yılı • ${tab.grade}. Sınıflar Arası Turnuva Fikstürü (${tab.teamCount} Takım)</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:120px;">Maç No / Tur</th>
+                  <th>1. Takım</th>
+                  <th style="text-align:center;">Skor</th>
+                  <th>2. Takım</th>
+                  <th style="text-align:center;">Skor</th>
+                  <th style="text-align:center;">Tarih</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${matchRowsHtml}
+              </tbody>
+            </table>
+            <div class="note">
+              <strong>Turnuva Kuralı:</strong> İlk maçlarda yenilen takımlara 1 maç hakkı (repesaj) daha verilir. Kura gereği ilk maçı BAY çekip 2. maça çıkan takım yenilirse elenir, ikinci hak verilmez.
+            </div>
+          </body>
+          </html>
+        `;
+
+        const blob = new Blob(['\ufeff', docHtml], { type: 'application/msword;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${(schoolName || 'Okul').replace(/\s+/g, '_')}_${tab.grade}_Sinif_Turnuva.doc`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('A4 Word (.doc) belgesi indirildi!');
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // Event Listeners
+      document.getElementById('globalSchoolName').addEventListener('input', (e) => {
+        state.schoolName = e.target.value;
+        saveState(true);
+        renderHeader();
+      });
+      document.getElementById('globalSeason').addEventListener('change', (e) => {
+        state.season = e.target.value;
+        saveState(true);
+        renderHeader();
+      });
+      document.getElementById('btnGlobalSave').addEventListener('click', () => saveState(false));
+      document.getElementById('btnSaveTab').addEventListener('click', () => saveState(false));
+
+      document.getElementById('gradeSelect').addEventListener('change', (e) => {
+        getCurrentTab().grade = e.target.value;
+        saveState(true);
+        renderAll();
+      });
+
+      document.getElementById('teamCountSelect').addEventListener('change', (e) => {
+        const count = Number(e.target.value);
+        const tab = getCurrentTab();
+        tab.teamCount = count;
+        const newTeams = Array.from({ length: count }, (_, i) => tab.teams[i] || '');
+        tab.teams = newTeams;
+        tab.boxes = createBoxes(count);
+        saveState(true);
+        renderAll();
+        showToast(`${count} takımlı taslak oluşturuldu.`);
+      });
+
+      document.querySelectorAll('.subnav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeView = btn.dataset.view;
+          saveState(true);
+          renderSubnav();
+        });
+      });
+
+      document.getElementById('btnAutoFillTeams').addEventListener('click', () => {
+        const tab = getCurrentTab();
+        const letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+        tab.teams = tab.teams.map((_, i) => `${tab.grade}-${letters[i]}`);
+        saveState(true);
+        renderAll();
+        showToast('Örnek sınıf isimleri dolduruldu.');
+      });
+
+      document.getElementById('btnGoToDraw').addEventListener('click', () => {
+        state.activeView = 'draw';
+        saveState(true);
+        renderSubnav();
+      });
+
+      document.getElementById('btnGoToBracket').addEventListener('click', () => {
+        state.activeView = 'bracket';
+        saveState(true);
+        renderSubnav();
+      });
+
+      document.getElementById('btnShuffleDraw').addEventListener('click', () => {
+        const tab = getCurrentTab();
+        tab.boxes = createBoxes(tab.teamCount);
+        saveState(true);
+        renderAll();
+        showToast('Kura kutuları karıştırıldı.');
+      });
+
+      document.getElementById('btnResetDrawOnly').addEventListener('click', () => {
+        const tab = getCurrentTab();
+        tab.boxes.forEach(b => { b.revealed = false; b.teamIndex = null; });
+        saveState(true);
+        renderAll();
+        showToast('Kura seçimleri temizlendi.');
+      });
+
+      document.getElementById('btnResetTab').addEventListener('click', () => {
+        const modal = document.getElementById('resetModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      });
+      document.getElementById('btnCancelReset').addEventListener('click', () => {
+        document.getElementById('resetModal').classList.add('hidden');
+        document.getElementById('resetModal').classList.remove('flex');
+      });
+      document.getElementById('btnConfirmReset').addEventListener('click', () => {
+        const grade = getCurrentTab().grade;
+        state.tabs[state.activeTab] = createDefaultTab(grade);
+        saveState(true);
+        document.getElementById('resetModal').classList.add('hidden');
+        document.getElementById('resetModal').classList.remove('flex');
+        renderAll();
+        showToast('Aktif sekme sıfırlandı.');
+      });
+
+      document.getElementById('btnDownloadDoc').addEventListener('click', openDownloadModal);
+      document.getElementById('btnDownloadDocInline').addEventListener('click', openDownloadModal);
+      document.getElementById('btnCloseDownloadModal').addEventListener('click', closeDownloadModal);
+      document.getElementById('btnCancelDownload').addEventListener('click', closeDownloadModal);
+      document.getElementById('btnConfirmDownload').addEventListener('click', () => {
+        const school = document.getElementById('modalSchoolInput').value.trim();
+        const season = document.getElementById('modalSeasonSelect').value;
+        state.schoolName = school;
+        state.season = season;
+        saveState(true);
+        renderHeader();
+        closeDownloadModal();
+        generateAndDownloadWordDoc(school, season);
+      });
+
+      document.getElementById('btnCloseAssignModal').addEventListener('click', closeAssignModal);
+      document.getElementById('btnDoneAssign').addEventListener('click', closeAssignModal);
+      document.getElementById('btnClearBoxTeam').addEventListener('click', () => {
+        if (currentAssignBoxId !== null) {
+          const box = getCurrentTab().boxes.find(b => b.id === currentAssignBoxId);
+          if (box) box.teamIndex = null;
+          saveState(true);
+          closeAssignModal();
+          renderAll();
+        }
+      });
+
+      // Scoreboard Events
+      const sb = state.scoreboard;
+      document.getElementById('scoreTeamAName').addEventListener('input', (e) => { sb.teamAName = e.target.value; saveState(true); document.getElementById('cardHeaderA').textContent = `${sb.teamAName || 'TAKIM A'} KARTLAR`; });
+      document.getElementById('scoreTeamBName').addEventListener('input', (e) => { sb.teamBName = e.target.value; saveState(true); document.getElementById('cardHeaderB').textContent = `${sb.teamBName || 'TAKIM B'} KARTLAR`; });
+      document.getElementById('scoreTeamAColor').addEventListener('input', (e) => { sb.teamAColor = e.target.value; saveState(true); renderScoreboard(); });
+      document.getElementById('scoreTeamBColor').addEventListener('input', (e) => { sb.teamBColor = e.target.value; saveState(true); renderScoreboard(); });
+
+      document.querySelectorAll('.color-swatch').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (btn.dataset.team === 'A') sb.teamAColor = btn.dataset.color;
+          else sb.teamBColor = btn.dataset.color;
+          saveState(true);
+          renderScoreboard();
+        });
+      });
+
+      document.getElementById('btnScoreIncA').addEventListener('click', () => { sb.scoreA += 1; saveState(true); renderScoreboard(); });
+      document.getElementById('btnScoreDecA').addEventListener('click', () => { sb.scoreA = Math.max(0, sb.scoreA - 1); saveState(true); renderScoreboard(); });
+      document.getElementById('btnScoreIncB').addEventListener('click', () => { sb.scoreB += 1; saveState(true); renderScoreboard(); });
+      document.getElementById('btnScoreDecB').addEventListener('click', () => { sb.scoreB = Math.max(0, sb.scoreB - 1); saveState(true); renderScoreboard(); });
+
+      document.getElementById('btnScoreReset').addEventListener('click', () => { sb.scoreA = 0; sb.scoreB = 0; saveState(true); renderScoreboard(); showToast('Skorlar sıfırlandı.'); });
+      document.getElementById('btnCardsReset').addEventListener('click', () => { sb.cardsA = []; sb.cardsB = []; saveState(true); renderScoreboard(); showToast('Kart listeleri temizlendi.'); });
+
+      function addCard(teamKey, type) {
+        const input = document.getElementById(teamKey === 'A' ? 'cardInputA' : 'cardInputB');
+        const player = input.value.trim();
+        if (!player) return;
+        if (teamKey === 'A') sb.cardsA.push({ player, type });
+        else sb.cardsB.push({ player, type });
+        input.value = '';
+        saveState(true);
+        renderScoreboard();
+      }
+      document.getElementById('btnAddYellowA').addEventListener('click', () => addCard('A', 'yellow'));
+      document.getElementById('btnAddRedA').addEventListener('click', () => addCard('A', 'red'));
+      document.getElementById('btnAddYellowB').addEventListener('click', () => addCard('B', 'yellow'));
+      document.getElementById('btnAddRedB').addEventListener('click', () => addCard('B', 'red'));
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
