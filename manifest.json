@@ -1,0 +1,17 @@
+{
+  "name": "Okul Turnuva Kura, Fikstür & Skor Tabelası",
+  "short_name": "OkulTurnuva",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
