@@ -4,11 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Okul Turnuva Kura, Fikstür &amp; Skor Tabelası</title>
-  <meta name="theme-color" content="#0f172a" />
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="apple-touch-icon" href="./icon.svg" />
-
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -925,7 +920,7 @@
                 xmlns="http://www.w3.org/TR/REC-html40">
           <head>
             <meta charset="utf-8" />
-            <title>${safeSchool} - ${tab.grade}. Sınıflar Turnuva Ağacı<\/title>
+            <title>${safeSchool} - ${tab.grade}. Sınıflar Turnuva Ağacı<' + '/title>
             <style>
               @page { size: A4 portrait; margin: 1.5cm; }
               body { font-family: Arial, sans-serif; color: #0f172a; }
@@ -934,8 +929,8 @@
               table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 10pt; }
               th { background-color: #1e3a8a; color: #ffffff; border: 1px solid #1e3a8a; padding: 8px; text-align: left; }
               .note { margin-top: 16px; font-size: 9.5pt; color: #334155; border: 1px solid #cbd5e1; padding: 10px; background: #f8fafc; }
-            <\/style>
-          <\/head>
+            <' + '/style>
+          <' + '/head>
           <body>
             <h1>${safeSchool}</h1>
             <h2>${safeSeason} Eğitim-Öğretim Yılı • ${tab.grade}. Sınıflar Arası Turnuva Fikstürü (${tab.teamCount} Takım)</h2>
@@ -957,15 +952,8 @@
             <div class="note">
               <strong>Turnuva Kuralı:</strong> İlk maçlarda yenilen takımlara 1 maç hakkı (repesaj) daha verilir. Kura gereği ilk maçı BAY çekip 2. maça çıkan takım yenilirse elenir, ikinci hak verilmez.
             </div>
-            <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
-    }
-  </script>
-<\/body>
-          <\/html>
+          <' + '/body>
+          <' + '/html>
         `;
 
         const blob = new Blob(['\ufeff', docHtml], { type: 'application/msword;charset=utf-8' });
