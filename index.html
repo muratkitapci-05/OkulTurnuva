@@ -67,20 +67,32 @@
     /* Turnuva Ağacı Çizgili Görünüm */
     .bracket-tree {
       display: flex;
-      flex-direction: row;
+      flex-direction: column;
       align-items: stretch;
-      justify-content: flex-start;
-      gap: 28px;
-      padding: 12px 4px;
-      overflow-x: auto;
+      gap: 18px;
+      padding: 6px 0;
+      width: 100%;
     }
     .bracket-col {
       display: flex;
       flex-direction: column;
-      justify-content: space-around;
-      gap: 16px;
-      min-width: 210px;
+      justify-content: flex-start;
+      gap: 12px;
+      width: 100%;
       position: relative;
+    }
+    @media (min-width: 768px) {
+      .bracket-tree {
+        flex-direction: row;
+        align-items: stretch;
+        gap: 28px;
+        overflow-x: auto;
+      }
+      .bracket-col {
+        justify-content: space-around;
+        min-width: 210px;
+        width: auto;
+      }
     }
     .bracket-col-title {
       text-align: center;
@@ -146,25 +158,27 @@
       justify-content: center;
       gap: 14px;
     }
-    .bracket-col:not(:last-child) .bracket-pair::after {
-      content: '';
-      position: absolute;
-      right: -14px;
-      top: 25%;
-      bottom: 25%;
-      width: 14px;
-      border-top: 2.5px solid #60a5fa;
-      border-right: 2.5px solid #60a5fa;
-      border-bottom: 2.5px solid #60a5fa;
-      border-radius: 0 6px 6px 0;
-    }
-    .bracket-col:not(:last-child) .bracket-single::after {
-      content: '';
-      position: absolute;
-      right: -28px;
-      top: 50%;
-      width: 28px;
-      border-top: 2.5px solid #60a5fa;
+    @media (min-width: 768px) {
+      .bracket-col:not(:last-child) .bracket-pair::after {
+        content: '';
+        position: absolute;
+        right: -14px;
+        top: 25%;
+        bottom: 25%;
+        width: 14px;
+        border-top: 2.5px solid #60a5fa;
+        border-right: 2.5px solid #60a5fa;
+        border-bottom: 2.5px solid #60a5fa;
+        border-radius: 0 6px 6px 0;
+      }
+      .bracket-col:not(:last-child) .bracket-single::after {
+        content: '';
+        position: absolute;
+        right: -28px;
+        top: 50%;
+        width: 28px;
+        border-top: 2.5px solid #60a5fa;
+      }
     }
     .score-tap-area {
       user-select: none;
@@ -359,7 +373,7 @@
   </div>
 
   <!-- ==================== SKOR TABELASI SAYFASI (Tam Ekran, Kaydırmasız) ==================== -->
-  <div id="page-scoreboard" class="page-view hidden fixed inset-0 z-50 bg-slate-950 flex flex-col overflow-hidden" style="height: 100dvh; width: 100vw;">
+  <div id="page-scoreboard" class="page-view hidden fixed top-0 left-0 right-0 bottom-0 z-50 bg-slate-950 flex flex-col overflow-hidden" style="height: 100dvh; width: 100vw; overscroll-behavior: none;">
     <div class="px-3 py-2 bg-slate-950 flex items-center justify-between gap-2 text-white shrink-0">
       <button type="button" data-go-home class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">← Ana Sayfa</button>
       <div class="flex items-center gap-1.5">
@@ -687,7 +701,12 @@
         document.querySelectorAll('.page-view').forEach(p => {
           p.classList.toggle('hidden', p.id !== `page-${pageName}`);
         });
-        document.body.style.overflow = (pageName === 'scoreboard' || pageName === 'home') ? 'hidden' : '';
+        const lockScroll = (pageName === 'scoreboard' || pageName === 'home');
+        document.documentElement.style.overflow = lockScroll ? 'hidden' : '';
+        document.body.style.overflow = lockScroll ? 'hidden' : '';
+        document.body.style.position = lockScroll ? 'fixed' : '';
+        document.body.style.width = lockScroll ? '100%' : '';
+        document.body.style.height = lockScroll ? '100dvh' : '';
         if (pageName === 'home') renderHome();
         if (pageName === 'tabsettings') renderTabSettings();
         if (pageName === 'teams') renderTeams();
