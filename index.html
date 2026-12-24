@@ -189,9 +189,9 @@
 <body class="min-h-screen bg-black text-white">
 
   <!-- ==================== ANA SAYFA (Tam Ekran Siyah Tasarım) ==================== -->
-  <div id="page-home" class="page-view min-h-screen flex flex-col justify-between p-4 sm:p-6 max-w-2xl mx-auto">
+  <div id="page-home" class="page-view h-[100dvh] overflow-hidden flex flex-col justify-between p-3 sm:p-5 max-w-2xl mx-auto">
     <!-- Üst Başlık: Ortada 2 satır (Okul Adı & Sezon) -->
-    <header class="text-center pt-3 pb-4 cursor-pointer" id="homeHeaderBtn" title="Okul adı ve sezonu düzenlemek için dokunun">
+    <header class="text-center pt-1 pb-2 cursor-pointer shrink-0" id="homeHeaderBtn" title="Okul adı ve sezonu düzenlemek için dokunun">
       <div id="homeSchoolDisplay" class="text-2xl sm:text-4xl font-black tracking-wide uppercase text-white leading-tight">
         OKUL ADI
       </div>
@@ -201,30 +201,30 @@
     </header>
 
     <!-- 4 Renkli Sekme (Yan Yana - Tıklanınca Ayar Sayfası Açılır) -->
-    <nav class="grid grid-cols-4 gap-2 sm:gap-3 mb-5" id="homeTabsContainer">
+    <nav class="grid grid-cols-4 gap-2 sm:gap-3 mb-3 shrink-0" id="homeTabsContainer">
       <!-- JS ile doldurulur -->
     </nav>
 
     <!-- 4 Büyük Renkli ve Çıkıntılı (3D) Buton - Tüm Ekranı Kaplar -->
-    <main class="flex-1 grid grid-cols-2 gap-4 sm:gap-5 pb-3" style="min-height: 60vh;">
+    <main class="flex-1 min-h-0 grid grid-cols-2 grid-rows-2 gap-3.5 sm:gap-4 pb-2">
       <button type="button" data-open-page="teams" class="btn-3d btn-3d-blue flex flex-col items-center justify-center p-4 text-center text-white">
-        <span class="text-5xl sm:text-6xl mb-3 drop-shadow">🛡️</span>
-        <span class="text-base sm:text-xl font-black tracking-wide leading-tight">KATILAN<br/>TAKIMLAR</span>
+        <span class="text-4xl sm:text-6xl mb-2 drop-shadow">🛡️</span>
+        <span class="text-sm sm:text-xl font-black tracking-wide leading-tight">KATILAN<br/>TAKIMLAR</span>
       </button>
 
       <button type="button" data-open-page="draw" class="btn-3d btn-3d-orange flex flex-col items-center justify-center p-4 text-center text-white">
-        <span class="text-5xl sm:text-6xl mb-3 drop-shadow">🎲</span>
-        <span class="text-base sm:text-xl font-black tracking-wide leading-tight">KURA<br/>ÇEKİMİ</span>
+        <span class="text-4xl sm:text-6xl mb-2 drop-shadow">🎲</span>
+        <span class="text-sm sm:text-xl font-black tracking-wide leading-tight">KURA<br/>ÇEKİMİ</span>
       </button>
 
       <button type="button" data-open-page="bracket" class="btn-3d btn-3d-green flex flex-col items-center justify-center p-4 text-center text-white">
-        <span class="text-5xl sm:text-6xl mb-3 drop-shadow">🌳</span>
-        <span class="text-base sm:text-xl font-black tracking-wide leading-tight">TURNUVA<br/>AĞACI</span>
+        <span class="text-4xl sm:text-6xl mb-2 drop-shadow">🌳</span>
+        <span class="text-sm sm:text-xl font-black tracking-wide leading-tight">TURNUVA<br/>AĞACI</span>
       </button>
 
       <button type="button" data-open-page="scoreboard" class="btn-3d btn-3d-red flex flex-col items-center justify-center p-4 text-center text-white">
-        <span class="text-5xl sm:text-6xl mb-3 drop-shadow">⏱️</span>
-        <span class="text-base sm:text-xl font-black tracking-wide leading-tight">SKOR<br/>TABELASI</span>
+        <span class="text-4xl sm:text-6xl mb-2 drop-shadow">⏱️</span>
+        <span class="text-sm sm:text-xl font-black tracking-wide leading-tight">SKOR<br/>TABELASI</span>
       </button>
     </main>
   </div>
@@ -687,7 +687,7 @@
         document.querySelectorAll('.page-view').forEach(p => {
           p.classList.toggle('hidden', p.id !== `page-${pageName}`);
         });
-        document.body.style.overflow = (pageName === 'scoreboard') ? 'hidden' : '';
+        document.body.style.overflow = (pageName === 'scoreboard' || pageName === 'home') ? 'hidden' : '';
         if (pageName === 'home') renderHome();
         if (pageName === 'tabsettings') renderTabSettings();
         if (pageName === 'teams') renderTeams();
