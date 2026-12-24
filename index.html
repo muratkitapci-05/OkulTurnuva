@@ -365,12 +365,17 @@
       </div>
     </section>
 
-    <!-- Görünüm 4: Dikey Hakem Skor Tabelası -->
-    <section id="view-scoreboard" class="view-panel hidden">
-      <div class="max-w-lg mx-auto bg-slate-900 rounded-3xl shadow-2xl overflow-hidden border border-slate-700 flex flex-col" style="min-height: 78vh;">
+    <!-- Görünüm 4: Dikey Hakem Skor Tabelası (Tam Ekran, Kaydırmasız) -->
+    <section id="view-scoreboard" class="view-panel hidden fixed inset-0 z-50 bg-slate-950 flex flex-col overflow-hidden" style="height: 100dvh; width: 100vw;">
+      <div class="w-full h-full bg-slate-900 flex flex-col overflow-hidden">
         <!-- Üst Kontroller -->
-        <div class="px-4 py-2.5 bg-slate-950 flex items-center justify-between gap-2 text-white">
-          <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Hakem Skor Tabelası</span>
+        <div class="px-3 py-2 bg-slate-950 flex items-center justify-between gap-2 text-white shrink-0">
+          <div class="flex items-center gap-2">
+            <button id="btnCloseScoreboard" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">
+              ← Geri
+            </button>
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Skor Tabelası</span>
+          </div>
           <div class="flex items-center gap-1.5">
             <button id="btnScoreReset" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold">
               Skorları Sıfırla
@@ -382,7 +387,7 @@
         </div>
 
         <!-- ÜST YARI: Skorlar (Dikey ekranın yarısını kaplar) -->
-        <div class="grid grid-cols-2 flex-1 min-h-[340px] divide-x-2 divide-slate-900">
+        <div class="grid grid-cols-2 flex-[1.15] min-h-0 divide-x-2 divide-slate-900">
           <!-- Takım A -->
           <div id="scoreTeamAPanel" class="flex flex-col justify-between p-3 text-white transition-colors" style="background-color: #dc2626;">
             <div class="space-y-1.5">
@@ -443,7 +448,7 @@
         </div>
 
         <!-- ALT YARI: Sarı & Kırmızı Kart Bölümü (İkiye Bölünmüş) -->
-        <div class="bg-slate-950 border-t-2 border-slate-700 grid grid-cols-2 divide-x divide-slate-700 text-white" style="min-height: 240px;">
+        <div class="bg-slate-950 border-t-2 border-slate-700 grid grid-cols-2 divide-x divide-slate-700 text-white flex-[0.85] min-h-0 overflow-hidden">
           <!-- Takım A Kartlar -->
           <div class="p-3 flex flex-col gap-2">
             <div class="text-[11px] font-bold uppercase tracking-wider text-slate-300 text-center" id="cardHeaderA">TAKIM A KARTLAR</div>
@@ -458,7 +463,7 @@
                 🟥 Kırmızı
               </button>
             </div>
-            <ul id="cardsListA" class="flex-1 space-y-1 text-xs overflow-y-auto max-h-36 pr-1"></ul>
+            <ul id="cardsListA" class="flex-1 min-h-0 space-y-1 text-xs overflow-y-auto pr-1"></ul>
           </div>
 
           <!-- Takım B Kartlar -->
@@ -475,7 +480,7 @@
                 🟥 Kırmızı
               </button>
             </div>
-            <ul id="cardsListB" class="flex-1 space-y-1 text-xs overflow-y-auto max-h-36 pr-1"></ul>
+            <ul id="cardsListB" class="flex-1 min-h-0 space-y-1 text-xs overflow-y-auto pr-1"></ul>
           </div>
         </div>
       </div>
@@ -793,6 +798,7 @@
         document.querySelectorAll('.view-panel').forEach(panel => {
           panel.classList.toggle('hidden', panel.id !== `view-${state.activeView}`);
         });
+        document.body.style.overflow = (state.activeView === 'scoreboard') ? 'hidden' : '';
       }
 
       function renderTeams() {
@@ -1268,6 +1274,11 @@
       document.getElementById('btnScoreIncB').addEventListener('click', () => { sb.scoreB += 1; saveState(true); renderScoreboard(); });
       document.getElementById('btnScoreDecB').addEventListener('click', () => { sb.scoreB = Math.max(0, sb.scoreB - 1); saveState(true); renderScoreboard(); });
 
+      document.getElementById('btnCloseScoreboard').addEventListener('click', () => {
+        state.activeView = 'teams';
+        saveState(true);
+        renderSubnav();
+      });
       document.getElementById('btnScoreReset').addEventListener('click', () => { sb.scoreA = 0; sb.scoreB = 0; saveState(true); renderScoreboard(); showToast('Skorlar sıfırlandı.'); });
       document.getElementById('btnCardsReset').addEventListener('click', () => { sb.cardsA = []; sb.cardsB = []; saveState(true); renderScoreboard(); showToast('Kart listeleri temizlendi.'); });
 
