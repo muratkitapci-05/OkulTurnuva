@@ -372,6 +372,10 @@
           <input id="modalSchoolInput" type="text" placeholder="Örn: Cumhuriyet Ortaokulu" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
         <div>
+          <label for="modalTournamentInput" class="block text-xs font-bold text-slate-600 mb-1">Turnuva Adı (Branş)</label>
+          <input id="modalTournamentInput" type="text" placeholder="Örn: Futbol, Voleybol, Basketbol" value="Futbol" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
           <label for="modalSeasonSelect" class="block text-xs font-bold text-slate-600 mb-1">Sezon</label>
           <select id="modalSeasonSelect" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
             <option value="2025-2026">2025-2026 Sezonu</option>
@@ -891,75 +895,81 @@
         modal.classList.remove('flex');
       }
 
-      function generateAndDownloadWordDoc(schoolName, season) {
+      function generateAndDownloadWordDoc(schoolName, season, tournamentName) {
         const tab = getCurrentTab();
         const fixture = buildFixture(tab);
-        const safeSchool = escapeHtml(schoolName || 'Okul Adı');
+        const safeSchool = escapeHtml(schoolName || '...............');
         const safeSeason = escapeHtml(season || state.season);
+        const safeTournament = escapeHtml(tournamentName || 'Spor');
+        const fullTitle = `${safeSchool} Okulu ${safeSeason} Sezonu ${tab.grade}. Sınıflar ${safeTournament} Turnuvası`;
 
         const matchRowsHtml = fixture.matches.map(m => `
           <tr>
-            <td style="border:1px solid #334155; padding:8px; font-weight:bold; color:#1e3a8a; background:#f1f5f9;">${escapeHtml(m.title)}<br/><span style="font-size:9pt; font-weight:normal; color:#475569;">${escapeHtml(m.round)}</span></td>
-            <td style="border:1px solid #334155; padding:8px; font-weight:bold;">${escapeHtml(m.team1)}</td>
-            <td style="border:1px solid #334155; padding:8px; text-align:center; width:60px;">____</td>
-            <td style="border:1px solid #334155; padding:8px; font-weight:bold;">${escapeHtml(m.team2)}</td>
-            <td style="border:1px solid #334155; padding:8px; text-align:center; width:60px;">____</td>
-            <td style="border:1px solid #334155; padding:8px; text-align:center; width:100px;">___/___/20__</td>
+            <td style="border:1px solid #334155; padding:10px; font-weight:bold; color:#1e3a8a; background:#f1f5f9;">${escapeHtml(m.title)}<br/><span style="font-size:9pt; font-weight:normal; color:#475569;">${escapeHtml(m.round)}</span></td>
+            <td style="border:1px solid #334155; padding:10px; font-weight:bold;">${escapeHtml(m.team1)}</td>
+            <td style="border:1px solid #334155; padding:10px; text-align:center; width:64px;">____</td>
+            <td style="border:1px solid #334155; padding:10px; font-weight:bold;">${escapeHtml(m.team2)}</td>
+            <td style="border:1px solid #334155; padding:10px; text-align:center; width:64px;">____</td>
+            <td style="border:1px solid #334155; padding:10px; text-align:center; width:110px;">___/___/20__</td>
           </tr>
         `).join('');
 
-        const docHtml = `
-          <html xmlns:o="urn:schemas-microsoft-com:office:office"
-                xmlns:w="urn:schemas-microsoft-com:office:word"
-                xmlns="http://www.w3.org/TR/REC-html40">
-          <head>
-            <meta charset="utf-8" />
-            <title>${safeSchool} - ${tab.grade}. Sınıflar Turnuva Ağacı<' + '/title>
-            <style>
-              @page { size: A4 portrait; margin: 1.5cm; }
-              body { font-family: Arial, sans-serif; color: #0f172a; }
-              h1 { font-size: 16pt; margin: 0 0 4px 0; text-align: center; color: #1e3a8a; }
-              h2 { font-size: 12pt; margin: 0 0 14px 0; text-align: center; color: #334155; }
-              table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 10pt; }
-              th { background-color: #1e3a8a; color: #ffffff; border: 1px solid #1e3a8a; padding: 8px; text-align: left; }
-              .note { margin-top: 16px; font-size: 9.5pt; color: #334155; border: 1px solid #cbd5e1; padding: 10px; background: #f8fafc; }
-            <' + '/style>
-          <' + '/head>
-          <body>
-            <h1>${safeSchool}</h1>
-            <h2>${safeSeason} Eğitim-Öğretim Yılı • ${tab.grade}. Sınıflar Arası Turnuva Fikstürü (${tab.teamCount} Takım)</h2>
-            <table>
-              <thead>
-                <tr>
-                  <th style="width:120px;">Maç No / Tur</th>
-                  <th>1. Takım</th>
-                  <th style="text-align:center;">Skor</th>
-                  <th>2. Takım</th>
-                  <th style="text-align:center;">Skor</th>
-                  <th style="text-align:center;">Tarih</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${matchRowsHtml}
-              </tbody>
-            </table>
-            <div class="note">
-              <strong>Turnuva Kuralı:</strong> İlk maçlarda yenilen takımlara 1 maç hakkı (repesaj) daha verilir. Kura gereği ilk maçı BAY çekip 2. maça çıkan takım yenilirse elenir, ikinci hak verilmez.
-            </div>
-          <' + '/body>
-          <' + '/html>
-        `;
+        const docHtml = `<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${fullTitle}<' + '/title>
+  <style>
+    @page { size: A4 portrait; margin: 1.5cm; }
+    body { font-family: Arial, Helvetica, sans-serif; color: #0f172a; background: #ffffff; max-width: 820px; margin: 0 auto; padding: 20px; }
+    h1 { font-size: 16pt; margin: 0 0 8px 0; text-align: center; color: #1e3a8a; line-height: 1.35; }
+    h2 { font-size: 11pt; margin: 0 0 18px 0; text-align: center; color: #475569; font-weight: normal; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 10.5pt; }
+    th { background-color: #1e3a8a; color: #ffffff; border: 1px solid #1e3a8a; padding: 9px; text-align: left; }
+    .note { margin-top: 18px; font-size: 9.5pt; color: #334155; border: 1px solid #cbd5e1; padding: 10px; background: #f8fafc; border-radius: 6px; }
+    .print-bar { text-align: center; margin-bottom: 18px; }
+    .print-btn { background: #1e3a8a; color: #fff; border: none; padding: 10px 18px; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; }
+    @media print { .print-bar { display: none; } body { padding: 0; } }
+  <' + '/style>
+<' + '/head>
+<body>
+  <div class="print-bar">
+    <button class="print-btn" onclick="window.print()">🖨️ Yazdır / PDF Olarak Kaydet<' + '/button>
+  </div>
+  <h1>${fullTitle}</h1>
+  <h2>${tab.teamCount} Takımlı Turnuva Fikstürü &amp; Maç Takvimi</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:130px;">Maç No / Tur</th>
+        <th>1. Takım</th>
+        <th style="text-align:center;">Skor</th>
+        <th>2. Takım</th>
+        <th style="text-align:center;">Skor</th>
+        <th style="text-align:center;">Tarih</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${matchRowsHtml}
+    </tbody>
+  </table>
+  <div class="note">
+    <strong>Turnuva Kuralı:</strong> İlk maçlarda yenilen takımlara 1 maç hakkı (repesaj) daha verilir. Kura gereği ilk maçı BAY çekip 2. maça çıkan takım yenilirse elenir, ikinci hak verilmez.
+  </div>
+<' + '/body>
+<' + '/html>`;
 
-        const blob = new Blob(['\ufeff', docHtml], { type: 'application/msword;charset=utf-8' });
+        const blob = new Blob([docHtml], { type: 'text/html;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `${(schoolName || 'Okul').replace(/\s+/g, '_')}_${tab.grade}_Sinif_Turnuva.doc`;
+        a.download = `${(schoolName || 'Okul').replace(/\s+/g, '_')}_${tab.grade}_Sinif_${(tournamentName || 'Turnuva').replace(/\s+/g, '_')}.html`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
-        showToast('A4 Word (.doc) belgesi indirildi!');
+        showToast('A4 Fikstür belgesi indirildi! (Telefonda doğrudan açılır)');
       }
 
       function escapeHtml(str) {
@@ -1073,12 +1083,13 @@
       document.getElementById('btnConfirmDownload').addEventListener('click', () => {
         const school = document.getElementById('modalSchoolInput').value.trim();
         const season = document.getElementById('modalSeasonSelect').value;
+        const tournament = document.getElementById('modalTournamentInput').value.trim() || 'Spor';
         state.schoolName = school;
         state.season = season;
         saveState(true);
         renderHeader();
         closeDownloadModal();
-        generateAndDownloadWordDoc(school, season);
+        generateAndDownloadWordDoc(school, season, tournament);
       });
 
       document.getElementById('btnCloseAssignModal').addEventListener('click', closeAssignModal);
