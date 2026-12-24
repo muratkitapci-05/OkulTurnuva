@@ -121,6 +121,45 @@
       width: 28px;
       border-top: 2.5px solid #1e3a8a;
     }
+    .bracket-write-box {
+      display: block;
+      width: 100%;
+      height: 18px;
+      margin-top: 3px;
+      border: 1px dashed #64748b;
+      border-radius: 4px;
+      background: #ffffff;
+    }
+    .bracket-pair {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+    }
+    .bracket-col:not(:last-child) .bracket-pair::after {
+      content: '';
+      position: absolute;
+      right: -14px;
+      top: 25%;
+      bottom: 25%;
+      width: 14px;
+      border-top: 2.5px solid #1e3a8a;
+      border-right: 2.5px solid #1e3a8a;
+      border-bottom: 2.5px solid #1e3a8a;
+      border-radius: 0 6px 6px 0;
+    }
+    .bracket-col:not(:last-child) .bracket-single::after {
+      content: '';
+      position: absolute;
+      right: -28px;
+      top: 50%;
+      width: 28px;
+      border-top: 2.5px solid #1e3a8a;
+    }
+    .bracket-col:not(:last-child) .bracket-match::after {
+      display: none !important;
+    }
     @media print {
       @page { size: A4 landscape; margin: 1cm; }
       body { background: #ffffff !important; }
@@ -474,12 +513,15 @@
           </select>
         </div>
       </div>
-      <div class="flex items-center justify-end gap-2 pt-2">
-        <button id="btnCancelDownload" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">
+      <div class="flex flex-wrap items-center justify-end gap-2 pt-2">
+        <button id="btnCancelDownload" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">
           Vazgeç
         </button>
-        <button id="btnConfirmDownload" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold">
-          Yazdır / PDF Kaydet
+        <button id="btnConfirmWord" type="button" class="px-3.5 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-bold">
+          📝 Word (.doc) İndir
+        </button>
+        <button id="btnConfirmDownload" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold">
+          🖨️ Yazdır / PDF Kaydet
         </button>
       </div>
     </div>
@@ -821,6 +863,32 @@
         });
       }
 
+      function renderMatchCard(m) {
+        const needsWriteBox = (name) => /Kaybedeni|Kazananı/i.test(name);
+        return `
+          <div class="bracket-match">
+            <div class="bracket-match-head">
+              <span>${escapeHtml(m.title)}</span>
+              <span class="bg-white/20 px-1.5 py-0.5 rounded text-[9px] font-semibold">Tarih: ___/___</span>
+            </div>
+            <div class="bracket-match-row">
+              <div class="flex-1 min-w-0 pr-1.5">
+                <div class="truncate">${escapeHtml(m.team1)}</div>
+                ${needsWriteBox(m.team1) ? '<span class="bracket-write-box"></span>' : ''}
+              </div>
+              <span class="bracket-score-box shrink-0"></span>
+            </div>
+            <div class="bracket-match-row">
+              <div class="flex-1 min-w-0 pr-1.5">
+                <div class="truncate">${escapeHtml(m.team2)}</div>
+                ${needsWriteBox(m.team2) ? '<span class="bracket-write-box"></span>' : ''}
+              </div>
+              <span class="bracket-score-box shrink-0"></span>
+            </div>
+          </div>
+        `;
+      }
+
       function renderBracket() {
         const tab = getCurrentTab();
         const fixture = buildFixture(tab);
@@ -835,30 +903,25 @@
         const container = document.getElementById('bracketPreviewContainer');
         container.innerHTML = `
           <div class="bracket-tree">
-            ${Array.from(roundMap.entries()).map(([round, matches]) => `
-              <div class="bracket-col">
-                <div class="bracket-col-title">${escapeHtml(round)}</div>
-                ${matches.map(m => `
-                  <div class="bracket-match">
-                    <div class="bracket-match-head">
-                      <span>${escapeHtml(m.title)}</span>
-                      <span class="bg-white/20 px-1.5 py-0.5 rounded text-[9px] font-semibold">Tarih: ___/___</span>
-                    </div>
-                    <div class="bracket-match-row">
-                      <span class="truncate pr-1">${escapeHtml(m.team1)}</span>
-                      <span class="bracket-score-box shrink-0"></span>
-                    </div>
-                    <div class="bracket-match-row">
-                      <span class="truncate pr-1">${escapeHtml(m.team2)}</span>
-                      <span class="bracket-score-box shrink-0"></span>
-                    </div>
-                  </div>
-                `).join('')}
-              </div>
-            `).join('')}
+            ${Array.from(roundMap.entries()).map(([round, matches]) => {
+              const groups = [];
+              for (let i = 0; i < matches.length; i += 2) {
+                if (i + 1 < matches.length) {
+                  groups.push(`<div class="bracket-pair">${renderMatchCard(matches[i])}${renderMatchCard(matches[i + 1])}</div>`);
+                } else {
+                  groups.push(`<div class="bracket-single relative">${renderMatchCard(matches[i])}</div>`);
+                }
+              }
+              return `
+                <div class="bracket-col">
+                  <div class="bracket-col-title">${escapeHtml(round)}</div>
+                  ${groups.join('')}
+                </div>
+              `;
+            }).join('')}
           </div>
           <div class="mt-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 text-center">
-            <strong>Kural:</strong> İlk maçlarda yenilen takımlara 1 maç hakkı (repesaj) daha verilir. Kura gereği ilk maçı BAY çekip 2. maça çıkan takım yenilirse elenir.
+            <strong>Kural:</strong> İlk maçlarda yenilen takımlara 1 maç hakkı (repesaj) daha verilir. Kura gereği ilk maçı BAY çekip 2. maça çıkan takım yenilirse elenir. Kesikli kutulara maçtan sonra kazanan/kaybeden takım adını el ile yazabilirsiniz.
           </div>
         `;
       }
@@ -990,6 +1053,57 @@
         }, 250);
       }
 
+      function downloadTrueWordDoc(schoolName, season, tournamentName) {
+        const tab = getCurrentTab();
+        const fixture = buildFixture(tab);
+        const safeSchool = escapeHtml((schoolName || '...............').trim());
+        const safeSeason = escapeHtml((season || state.season).trim());
+        const safeTournament = escapeHtml((tournamentName || 'Spor').trim());
+        const fullTitle = `${safeSchool} Okulu ${safeSeason} Sezonu ${tab.grade}. Sınıflar ${safeTournament} Turnuvası`;
+
+        const needsWriteBox = (name) => /Kaybedeni|Kazananı/i.test(name);
+        const rows = fixture.matches.map(m => `
+          <tr>
+            <td style="border:1.5px solid #1e3a8a; padding:7px; background:#eff6ff; font-weight:bold; color:#1e3a8a; width:120px;">
+              ${escapeHtml(m.title)}<br/><span style="font-size:8.5pt; font-weight:normal; color:#475569;">${escapeHtml(m.round)}</span>
+            </td>
+            <td style="border:1.5px solid #1e3a8a; padding:7px; font-weight:bold;">
+              ${escapeHtml(m.team1)}${needsWriteBox(m.team1) ? '<div style="margin-top:4px; border:1px dashed #64748b; height:18px;"></div>' : ''}
+            </td>
+            <td style="border:1.5px solid #1e3a8a; padding:7px; text-align:center; width:46px;"></td>
+            <td style="border:1.5px solid #1e3a8a; padding:7px; font-weight:bold;">
+              ${escapeHtml(m.team2)}${needsWriteBox(m.team2) ? '<div style="margin-top:4px; border:1px dashed #64748b; height:18px;"></div>' : ''}
+            </td>
+            <td style="border:1.5px solid #1e3a8a; padding:7px; text-align:center; width:46px;"></td>
+            <td style="border:1.5px solid #1e3a8a; padding:7px; text-align:center; width:95px; color:#64748b;">___/___/20__</td>
+          </tr>
+        `).join('');
+
+        const wordContent =
+          '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">' +
+          '<head><meta charset="utf-8"><title>' + fullTitle + '<' + '/title>' +
+          '<style>@page { size: A4 landscape; margin: 1.2cm; } body { font-family: Arial, sans-serif; color: #0f172a; } h1 { font-size: 16pt; color: #1e3a8a; text-align: center; margin: 0 0 6px 0; } h2 { font-size: 10.5pt; color: #475569; text-align: center; margin: 0 0 14px 0; font-weight: normal; } table { width: 100%; border-collapse: collapse; font-size: 10pt; } th { background: #1e3a8a; color: #fff; border: 1.5px solid #1e3a8a; padding: 7px; text-align: left; }<' + '/style><' + '/head>' +
+          '<body>' +
+          '<h1>' + fullTitle + '</h1>' +
+          '<h2>' + tab.teamCount + ' Takımlı Turnuva Ağacı &amp; Maç Çizelgesi</h2>' +
+          '<table><thead><tr><th>Maç / Tur</th><th>1. Takım</th><th style="text-align:center;">Skor</th><th>2. Takım</th><th style="text-align:center;">Skor</th><th style="text-align:center;">Tarih</th></tr></thead><tbody>' +
+          rows +
+          '</tbody></table>' +
+          '<p style="margin-top:12px; font-size:9pt; color:#334155; border:1px solid #cbd5e1; padding:8px; background:#f8fafc;"><strong>Turnuva Kuralı:</strong> İlk maçlarda yenilen takımlara 1 maç hakkı (repesaj) daha verilir. Kura gereği ilk maçı BAY çekip 2. maça çıkan takım yenilirse elenir. Kesikli kutulara takım adlarını el ile yazabilirsiniz.</p>' +
+          '<' + '/body><' + '/html>';
+
+        const blob = new Blob(['\ufeff', wordContent], { type: 'application/msword;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${(schoolName || 'Okul').replace(/\s+/g, '_')}_${tab.grade}_Sinif_${(tournamentName || 'Turnuva').replace(/\s+/g, '_')}.doc`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Word (.doc) belgesi indirildi.');
+      }
+
       function escapeHtml(str) {
         return String(str || '')
           .replace(/&/g, '&amp;')
@@ -1098,6 +1212,17 @@
       document.getElementById('btnDownloadDocInline').addEventListener('click', openDownloadModal);
       document.getElementById('btnCloseDownloadModal').addEventListener('click', closeDownloadModal);
       document.getElementById('btnCancelDownload').addEventListener('click', closeDownloadModal);
+      document.getElementById('btnConfirmWord').addEventListener('click', () => {
+        const school = document.getElementById('modalSchoolInput').value.trim();
+        const season = document.getElementById('modalSeasonSelect').value;
+        const tournament = document.getElementById('modalTournamentInput').value.trim() || 'Spor';
+        state.schoolName = school;
+        state.season = season;
+        saveState(true);
+        renderHeader();
+        closeDownloadModal();
+        downloadTrueWordDoc(school, season, tournament);
+      });
       document.getElementById('btnConfirmDownload').addEventListener('click', () => {
         const school = document.getElementById('modalSchoolInput').value.trim();
         const season = document.getElementById('modalSeasonSelect').value;
