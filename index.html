@@ -641,51 +641,80 @@
             roundNum++;
           }
         } else {
-          // Repechage (1st match losers get 1 extra match; BAY team losing is eliminated)
-          const r1Pairs = Math.floor(n / 2);
-          const hasBye = n % 2 === 1;
-          const r1Losers = [];
-          const r1Winners = [];
-          for (let i = 0; i < r1Pairs; i++) {
-            matches.push({ id: mId, round: '1. Tur', title: `${mId}. Maç`, team1: s(i * 2 + 1), team2: s(i * 2 + 2) });
-            r1Winners.push(`${mId}. Maçın Kazananı`);
-            r1Losers.push(`${mId}. Maçın Kaybedeni`);
-            mId++;
-          }
-
-          // Repechage matches for 1st round losers
-          const repWinners = [];
-          for (let i = 0; i < r1Losers.length; i += 2) {
-            if (i + 1 < r1Losers.length) {
-              matches.push({ id: mId, round: 'Repesaj (2. Şans)', title: `${mId}. Maç`, team1: r1Losers[i], team2: r1Losers[i + 1] });
-              repWinners.push(`${mId}. Maçın Kazananı`);
+          // Repechage (1st match losers get 1 extra match; custom balanced logic for 5, 7, 9 teams)
+          if (n === 5) {
+            matches.push(
+              { id: 1, round: '1. Tur', title: '1. Maç', team1: s(1), team2: s(2) },
+              { id: 2, round: '1. Tur', title: '2. Maç', team1: s(3), team2: s(4) },
+              { id: 3, round: '2. Tur / Repesaj', title: '3. Maç', team1: '1. Maçın Kaybedeni', team2: '2. Maçın Kazananı' },
+              { id: 4, round: '2. Tur / Repesaj', title: '4. Maç', team1: '2. Maçın Kaybedeni', team2: `${s(5)} (BAY)` },
+              { id: 5, round: 'Yarı Final', title: '5. Maç', team1: '1. Maçın Kazananı (BAY)', team2: '4. Maçın Kazananı' },
+              { id: 6, round: 'Final', title: '6. Maç (FİNAL)', team1: '3. Maçın Kazananı', team2: '5. Maçın Kazananı' }
+            );
+          } else if (n === 7) {
+            matches.push(
+              { id: 1, round: '1. Tur', title: '1. Maç', team1: s(1), team2: s(2) },
+              { id: 2, round: '1. Tur', title: '2. Maç', team1: s(3), team2: s(4) },
+              { id: 3, round: '1. Tur', title: '3. Maç', team1: s(5), team2: s(6) },
+              { id: 4, round: '2. Tur / Repesaj', title: '4. Maç', team1: '1. Maçın Kaybedeni', team2: '2. Maçın Kazananı' },
+              { id: 5, round: '2. Tur / Repesaj', title: '5. Maç', team1: '2. Maçın Kaybedeni', team2: '3. Maçın Kazananı' },
+              { id: 6, round: '2. Tur / Repesaj', title: '6. Maç', team1: '3. Maçın Kaybedeni', team2: `${s(7)} (BAY)` },
+              { id: 7, round: 'Yarı Final', title: '7. Maç', team1: '1. Maçın Kazananı (BAY)', team2: '4. Maçın Kazananı' },
+              { id: 8, round: 'Yarı Final', title: '8. Maç', team1: '5. Maçın Kazananı', team2: '6. Maçın Kazananı' },
+              { id: 9, round: 'Final', title: '9. Maç (FİNAL)', team1: '7. Maçın Kazananı', team2: '8. Maçın Kazananı' }
+            );
+          } else if (n === 9) {
+            matches.push(
+              { id: 1, round: '1. Tur', title: '1. Maç', team1: s(1), team2: s(2) },
+              { id: 2, round: '1. Tur', title: '2. Maç', team1: s(3), team2: s(4) },
+              { id: 3, round: '1. Tur', title: '3. Maç', team1: s(5), team2: s(6) },
+              { id: 4, round: '1. Tur', title: '4. Maç', team1: s(7), team2: s(8) },
+              { id: 5, round: '2. Tur / Repesaj', title: '5. Maç', team1: '1. Maçın Kaybedeni', team2: '2. Maçın Kazananı' },
+              { id: 6, round: '2. Tur / Repesaj', title: '6. Maç', team1: '2. Maçın Kaybedeni', team2: '3. Maçın Kazananı' },
+              { id: 7, round: '2. Tur / Repesaj', title: '7. Maç', team1: '3. Maçın Kaybedeni', team2: '4. Maçın Kazananı' },
+              { id: 8, round: '2. Tur / Repesaj', title: '8. Maç', team1: '4. Maçın Kaybedeni', team2: `${s(9)} (BAY)` },
+              { id: 9, round: 'Çeyrek Final', title: '9. Maç', team1: '1. Maçın Kazananı (BAY)', team2: '5. Maçın Kazananı' },
+              { id: 10, round: 'Yarı Final', title: '10. Maç', team1: '6. Maçın Kazananı', team2: '7. Maçın Kazananı' },
+              { id: 11, round: 'Yarı Final', title: '11. Maç', team1: '8. Maçın Kazananı', team2: '9. Maçın Kazananı' },
+              { id: 12, round: 'Final', title: '12. Maç (FİNAL)', team1: '10. Maçın Kazananı', team2: '11. Maçın Kazananı' }
+            );
+          } else {
+            const r1Pairs = Math.floor(n / 2);
+            const r1Losers = [];
+            const r1Winners = [];
+            for (let i = 0; i < r1Pairs; i++) {
+              matches.push({ id: mId, round: '1. Tur', title: `${mId}. Maç`, team1: s(i * 2 + 1), team2: s(i * 2 + 2) });
+              r1Winners.push(`${mId}. Maçın Kazananı`);
+              r1Losers.push(`${mId}. Maçın Kaybedeni`);
               mId++;
-            } else {
-              // Odd loser pairs with first repechage winner or gets slotted
-              repWinners.push(r1Losers[i]);
             }
-          }
-
-          // Merge 1st round winners + BAY (no 2nd chance if BAY loses) + repechage winners
-          let pool = [...r1Winners];
-          if (hasBye) pool.push(`${s(n)} (BAY)`);
-          pool = pool.concat(repWinners);
-
-          let roundNum = 2;
-          while (pool.length > 1) {
-            const nextPool = [];
-            const rName = pool.length === 2 ? 'Final' : (pool.length <= 4 ? 'Yarı Final' : `Eleme ${roundNum}`);
-            for (let i = 0; i < pool.length; i += 2) {
-              if (i + 1 < pool.length) {
-                matches.push({ id: mId, round: rName, title: rName === 'Final' ? `${mId}. Maç (FİNAL)` : `${mId}. Maç`, team1: pool[i], team2: pool[i + 1] });
-                nextPool.push(`${mId}. Maçın Kazananı`);
+            const repWinners = [];
+            for (let i = 0; i < r1Losers.length; i += 2) {
+              if (i + 1 < r1Losers.length) {
+                matches.push({ id: mId, round: 'Repesaj (2. Şans)', title: `${mId}. Maç`, team1: r1Losers[i], team2: r1Losers[i + 1] });
+                repWinners.push(`${mId}. Maçın Kazananı`);
                 mId++;
               } else {
-                nextPool.push(pool[i]);
+                repWinners.push(r1Losers[i]);
               }
             }
-            pool = nextPool;
-            roundNum++;
+            let pool = [...r1Winners, ...repWinners];
+            let roundNum = 2;
+            while (pool.length > 1) {
+              const nextPool = [];
+              const rName = pool.length === 2 ? 'Final' : (pool.length <= 4 ? 'Yarı Final' : `Eleme ${roundNum}`);
+              for (let i = 0; i < pool.length; i += 2) {
+                if (i + 1 < pool.length) {
+                  matches.push({ id: mId, round: rName, title: rName === 'Final' ? `${mId}. Maç (FİNAL)` : `${mId}. Maç`, team1: pool[i], team2: pool[i + 1] });
+                  nextPool.push(`${mId}. Maçın Kazananı`);
+                  mId++;
+                } else {
+                  nextPool.push(pool[i]);
+                }
+              }
+              pool = nextPool;
+              roundNum++;
+            }
           }
         }
 
