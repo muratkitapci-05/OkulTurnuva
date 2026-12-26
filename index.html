@@ -628,34 +628,47 @@
         let mId = 1;
 
         if (!isRep) {
-          // Standard Single-Elimination for 4..10 teams
-          const r1Pairs = Math.floor(n / 2);
-          const hasBye = n % 2 === 1;
-          for (let i = 0; i < r1Pairs; i++) {
-            matches.push({ id: mId, round: '1. Tur', title: `${mId}. Maç`, team1: s(i * 2 + 1), team2: s(i * 2 + 2) });
-            mId++;
-          }
-          let prevWinners = [];
-          for (let i = 1; i <= r1Pairs; i++) prevWinners.push(`${i}. Maçın Kazananı`);
-          if (hasBye) prevWinners.push(`${s(n)} (BAY)`);
-
-          let roundNum = 2;
-          while (prevWinners.length > 1) {
-            const nextWinners = [];
-            const rName = prevWinners.length === 2 ? 'Final' : (prevWinners.length <= 4 ? 'Yarı Final' : `${roundNum}. Tur`);
-            for (let i = 0; i < prevWinners.length; i += 2) {
-              if (i + 1 < prevWinners.length) {
-                matches.push({ id: mId, round: rName, title: rName === 'Final' ? `${mId}. Maç (FİNAL)` : `${mId}. Maç`, team1: prevWinners[i], team2: prevWinners[i + 1] });
-                nextWinners.push(`${mId}. Maçın Kazananı`);
-                mId++;
-              } else {
-                nextWinners.push(prevWinners[i]);
-              }
+          // Special rule for 6 teams in Direct Knockout: 3 winners play a single-round-robin final group!
+          if (n === 6) {
+            matches.push(
+              { id: 1, round: '1. Tur (Eleme)', title: '1. Maç', team1: s(1), team2: s(2) },
+              { id: 2, round: '1. Tur (Eleme)', title: '2. Maç', team1: s(3), team2: s(4) },
+              { id: 3, round: '1. Tur (Eleme)', title: '3. Maç', team1: s(5), team2: s(6) },
+              { id: 4, round: 'Final Grubu (Lig)', title: '4. Maç', team1: '1. Maçın Kazananı', team2: '2. Maçın Kazananı' },
+              { id: 5, round: 'Final Grubu (Lig)', title: '5. Maç', team1: '2. Maçın Kazananı', team2: '3. Maçın Kazananı' },
+              { id: 6, round: 'Final Grubu (Lig)', title: '6. Maç', team1: '1. Maçın Kazananı', team2: '3. Maçın Kazananı' }
+            );
+          } else {
+            // Standard Single-Elimination for other team counts (4,5,7,8,9,10)
+            const r1Pairs = Math.floor(n / 2);
+            const hasBye = n % 2 === 1;
+            for (let i = 0; i < r1Pairs; i++) {
+              matches.push({ id: mId, round: '1. Tur', title: `${mId}. Maç`, team1: s(i * 2 + 1), team2: s(i * 2 + 2) });
+              mId++;
             }
-            prevWinners = nextWinners;
-            roundNum++;
+            let prevWinners = [];
+            for (let i = 1; i <= r1Pairs; i++) prevWinners.push(`${i}. Maçın Kazananı`);
+            if (hasBye) prevWinners.push(`${s(n)} (BAY)`);
+
+            let roundNum = 2;
+            while (prevWinners.length > 1) {
+              const nextWinners = [];
+              const rName = prevWinners.length === 2 ? 'Final' : (prevWinners.length <= 4 ? 'Yarı Final' : `${roundNum}. Tur`);
+              for (let i = 0; i < prevWinners.length; i += 2) {
+                if (i + 1 < prevWinners.length) {
+                  matches.push({ id: mId, round: rName, title: rName === 'Final' ? `${mId}. Maç (FİNAL)` : `${mId}. Maç`, team1: prevWinners[i], team2: prevWinners[i + 1] });
+                  nextWinners.push(`${mId}. Maçın Kazananı`);
+                  mId++;
+                } else {
+                  nextWinners.push(prevWinners[i]);
+                }
+              }
+              prevWinners = nextWinners;
+              roundNum++;
+            }
           }
         } else {
+          // Repechage        } else {
           // Repechage (1st match losers get 1 extra match; custom balanced logic for 5, 7, 9 teams)
           if (n === 5) {
             matches.push(
